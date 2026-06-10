@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Pernikahan Digital</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fdf8f5;
+            color: #4a3f35;
+            overflow-x: hidden;
+        }
+
+        /* ----- LOADER ----- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #d4a373;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ----- PARTICLE CANVAS BACKGROUND ----- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ----- CONTAINER & CARDS ----- */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 28px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(212, 163, 115, 0.25);
+        }
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ----- TYPOGRAPHY ----- */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2rem, 8vw, 3.8rem);
+            color: #6b4f3c;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #8b5e3c;
+            margin-bottom: 15px;
+        }
+        .date {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #b68b5c;
+            letter-spacing: 2px;
+            margin: 10px 0;
+        }
+        .ornament {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            align-items: center;
+        }
+        .ornament svg {
+            width: 50px;
+            fill: #d4a373;
+        }
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+        .time-box {
+            background: #fff;
+            padding: 15px 18px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            min-width: 70px;
+        }
+        .time-box span {
+            display: block;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #6b4f3c;
+            font-family: 'Playfair Display', serif;
+        }
+        .time-box small {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #b68b5c;
+            letter-spacing: 1px;
+        }
+
+        /* ----- MAPS WRAPPER ----- */
+        .map-wrapper {
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .map-wrapper iframe {
+            width: 100%;
+            height: 280px;
+            border: 0;
+        }
+
+        /* ----- BUTTONS ----- */
+        .btn {
+            display: inline-block;
+            background: #d4a373;
+            color: white;
+            padding: 16px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(212,163,115,0.4);
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #b68b5c;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(212,163,115,0.5);
+        }
+
+        /* ----- MUSIC TOGGLE ----- */
+        .music-toggle {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 55px;
+            height: 55px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: 0.3s;
+            border: none;
+            font-size: 1.8rem;
+            color: #d4a373;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.8);
+        }
+        .music-toggle:hover {
+            transform: scale(1.08);
+        }
+
+        /* ----- FOOTER ----- */
+        .footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #b68b5c;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 30px 20px;
+            }
+            .countdown {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- PARTICLE BACKGROUND -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- MUSIK (sembunyi) -->
+    <!-- GANTI src dengan link file musikmu (mp3) -->
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- TOMBOL MUSIK -->
+    <button class="music-toggle" id="music-btn" title="Putar/Lagu">🎵</button>
+
+    <!-- KONTEN UTAMA -->
+    <div class="container">
+
+        <!-- HERO -->
+        <div class="card" id="hero">
+            <div class="ornament">
+                <!-- Bunga SVG kiri -->
+                <svg viewBox="0 0 24 24"><path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z"/></svg>
+                <h1>Budi & Ani</h1>
+                <svg viewBox="0 0 24 24"><path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5z"/></svg>
+            </div>
+            <p class="date">Minggu, 15 Agustus 2026</p>
+            <p style="font-style: italic; margin-top: 5px;">"Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu agar kamu merasa tenteram kepadanya."</p>
+        </div>
+
+        <!-- COUNTDOWN -->
+        <div class="card" id="countdown-card">
+            <h2>Menuju Hari Bahagia</h2>
+            <div class="countdown" id="countdown">
+                <div class="time-box"><span id="days">00</span><small>Hari</small></div>
+                <div class="time-box"><span id="hours">00</span><small>Jam</small></div>
+                <div class="time-box"><span id="minutes">00</span><small>Menit</small></div>
+                <div class="time-box"><span id="seconds">00</span><small>Detik</small></div>
+            </div>
+        </div>
+
+        <!-- DETAIL ACARA & MAPS -->
+        <div class="card" id="details">
+            <h2>Detail Acara</h2>
+            <p><strong>📅 Minggu, 15 Agustus 2026</strong></p>
+            <p>⏰ Pukul 09.00 - 14.00 WIB</p>
+            <!-- GANTI alamat sesuai venue -->
+            <p>📍 Gedung Serbaguna Harmoni, Jl. Mawar No. 123, Jakarta</p>
+            <div class="map-wrapper">
+                <!-- GANTI dengan link embed Google Mapsmu -->
+                <iframe src="https://maps.google.com/maps?q=Gedung+Serbaguna+Harmoni+Jakarta&output=embed" allowfullscreen loading="lazy"></iframe>
+            </div>
+            <a href="https://maps.google.com/?q=Gedung+Serbaguna+Harmoni+Jakarta" target="_blank" class="btn" style="margin-top:15px;">🗺 Buka di Google Maps</a>
+        </div>
+
+        <!-- RSVP -->
+        <div class="card" id="rsvp">
+            <h2>Konfirmasi Kehadiran</h2>
+            <p>Mohon berkenan mengisi konfirmasi kehadiran melalui WhatsApp.</p>
+            <!-- GANTI 62812xxxx dengan nomor WhatsApp penerima RSVP -->
+            <a href="https://wa.me/6281234567890?text=Halo%20Budi%20%26%20Ani%2C%20saya%20akan%20hadir%20di%20pernikahan%20Anda." target="_blank" class="btn">💬 RSVP via WhatsApp</a>
+        </div>
+
+        <div class="footer">
+            <p>Merupakan suatu kehormatan apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
+        </div>
+    </div>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
+        // ---- LOADER ----
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            loader.style.visibility = 'hidden';
+        });
+
+        // ---- SCROLL ANIMATIONS (GSAP) ----
+        gsap.registerPlugin(ScrollTrigger);
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            gsap.fromTo(card, 
+                { opacity: 0, y: 50 },
+                {
+                    opacity: 1, y: 0,
+                    duration: 1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none',
+                    }
+                }
+            );
+        });
+
+        // ---- COUNTDOWN ----
+        // GANTI tanggal dan jam sesuai hari H
+        const targetDate = new Date('2026-08-15T09:00:00+07:00').getTime();
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const gap = targetDate - now;
+            if (gap <= 0) {
+                document.getElementById('days').innerText = '00';
+                document.getElementById('hours').innerText = '00';
+                document.getElementById('minutes').innerText = '00';
+                document.getElementById('seconds').innerText = '00';
+                return;
+            }
+            const d = Math.floor(gap / (1000 * 60 * 60 * 24));
+            const h = Math.floor((gap % (86400000)) / (3600000));
+            const m = Math.floor((gap % 3600000) / 60000);
+            const s = Math.floor((gap % 60000) / 1000);
+            document.getElementById('days').innerText = d < 10 ? '0'+d : d;
+            document.getElementById('hours').innerText = h < 10 ? '0'+h : h;
+            document.getElementById('minutes').innerText = m < 10 ? '0'+m : m;
+            document.getElementById('seconds').innerText = s < 10 ? '0'+s : s;
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // ---- MUSIK TOGGLE ----
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        let musicPlaying = false;
+
+        // Coba putar otomatis setelah interaksi pertama (klik di mana saja)
+        document.body.addEventListener('click', function initMusic() {
+            if (!musicPlaying) {
+                music.play().then(() => {
+                    musicPlaying = true;
+                    musicBtn.textContent = '🔊';
+                }).catch(e => console.log('Autoplay dicegah, silakan klik tombol musik'));
+            }
+            document.body.removeEventListener('click', initMusic);
+        }, { once: false });
+
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (music.paused) {
+                music.play();
+                musicPlaying = true;
+                musicBtn.textContent = '🔊';
+            } else {
+                music.pause();
+                musicPlaying = false;
+                musicBtn.textContent = '🎵';
+            }
+        });
+
+        // ---- PARTICLE BACKGROUND (Hati mengambang) ----
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Fungsi gambar hati kecil
+        function drawHeart(x, y, size, opacity) {
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = '#e0b0a0';
+            ctx.beginPath();
+            const s = size;
+            ctx.moveTo(x, y + s * 0.3);
+            ctx.bezierCurveTo(x, y, x - s, y, x - s, y + s * 0.3);
+            ctx.bezierCurveTo(x - s, y + s * 0.7, x, y + s, x, y + s * 1.2);
+            ctx.bezierCurveTo(x, y + s, x + s, y + s * 0.7, x + s, y + s * 0.3);
+            ctx.bezierCurveTo(x + s, y, x, y, x, y + s * 0.3);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 18 + 6;
+                this.speedY = Math.random() * 0.4 + 0.15;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.25 + 0.1;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                if (this.y < -20 || this.x < -20 || this.x > width + 20) {
+                    this.reset();
+                    this.y = height + 10;
+                }
+            }
+            draw() {
+                drawHeart(this.x, this.y, this.size, this.opacity);
+            }
+        }
+
+        // Buat partikel
+        for (let i = 0; i < 45; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+    </script>
+</body>
+</html>
